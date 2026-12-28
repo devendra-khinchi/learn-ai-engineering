@@ -1,0 +1,18 @@
+[project]
+name = "ai-engineering"
+version = "0.1.0"
+description = "Hands-on AI engineering learning projects (chatbot, RAG, agents, etc.)."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "openai>=3.76.1",
+    "python-dotenv>=1.2.5",
+    "tiktoken>=0.14.0",
+]
+
+[project.scripts]
+chatbot = "ai_engineering.chatbot.main:main"
+
+[build-system]
+requires = ["uv_build>=0.12.1,<0.13.0"]
+build-backend = "uv_build"
