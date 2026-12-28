@@ -17,6 +17,7 @@ class Settings:
     hf_token: str | None = os.getenv("HF_TOKEN")
     tavily_api_key: str | None = os.getenv("TAVILY_API_KEY")
     database_url: str | None = os.getenv("DATABASE_URL")
+    log_level: str = os.getenv("LOG_LEVEL", "WARNING")
 
     # Shared, non-secret values
     groq_base_url: str = "https://api.groq.com/openai/v1"
@@ -25,8 +26,7 @@ class Settings:
         """Returns a setting, or stop with a clear error if it's missing."""
         value = getattr(self, name)
         if not value:
-            raise ValueError(
-                f"{name.upper()} is not set. Add it to your .env file.")
+            raise ValueError(f"{name.upper()} is not set. Add it to your .env file.")
         return value
 
 

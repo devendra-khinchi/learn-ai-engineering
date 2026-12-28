@@ -1,5 +1,6 @@
 from ai_engineering.chatbot.core import Chatbot, ChatbotError, DailyLimitError
 from ai_engineering.chatbot.settings import chatbot_settings as cfg
+from ai_engineering.logging_setup import setup_logging
 
 
 def print_report(bot: Chatbot) -> None:
@@ -14,7 +15,7 @@ def print_report(bot: Chatbot) -> None:
 
 def run_cli(bot: Chatbot) -> None:
     while True:
-        user_input = input("Ask something(type \"q\" to stop)...\n").strip()
+        user_input = input('Ask something(type "q" to stop)...\n').strip()
 
         if user_input.lower() == "q":
             print("Good luck.")
@@ -34,10 +35,11 @@ def run_cli(bot: Chatbot) -> None:
 
 
 def main():
+    setup_logging()
     bot = Chatbot()
     try:
         run_cli(bot)
-    except (KeyboardInterrupt, EOFError):   # Ctrl+C or Ctrl+D
+    except (KeyboardInterrupt, EOFError):  # Ctrl+C or Ctrl+D
         print("\nBye.")
     finally:
         print_report(bot)

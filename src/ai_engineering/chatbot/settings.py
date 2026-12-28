@@ -35,8 +35,7 @@ class ChatbotSettings:
     )
 
     summary_prompt: str = (
-        "Summarize the conversation concisely. "
-        "Keep key facts, names and decisions."
+        "Summarize the conversation concisely. Keep key facts, names and decisions."
     )
 
 
