@@ -17,7 +17,7 @@ def print_report(analyzer: SentimentAnalyzer) -> None:
 
 
 def show(name: str, method: Callable[[str], SentimentResult], text: str) -> None:
-    """Run one analyzer and print it's result, or it's error"""
+    """Run one analyzer and print its result, or its error."""
     try:
         result = method(text)
     except AppError as e:
