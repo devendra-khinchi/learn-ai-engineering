@@ -1,9 +1,9 @@
 from collections.abc import Callable
 
+from ai_engineering.errors import AppError
 from ai_engineering.logging_setup import setup_logging
 from ai_engineering.sentiment_analyzer.core import (
     SentimentAnalyzer,
-    SentimentAnalyzerError,
     SentimentClassifierUsingNLI,
     SentimentResult,
 )
@@ -11,16 +11,16 @@ from ai_engineering.sentiment_analyzer.settings import analyzer_settings as cfg
 
 
 def print_report(analyzer: SentimentAnalyzer) -> None:
-    print(f"Consumed tokens: {analyzer.total_token}")
-    print(f"Price: $ {analyzer.cost:.6f}")
-    print(f"Used today: {analyzer.used_today} / {cfg.daily_token_limit}")
+    print(f"Consumed tokens: {analyzer.usage.total_token}")
+    print(f"Price: $ {analyzer.usage.cost:.6f}")
+    print(f"Used today: {analyzer.usage.used_today} / {cfg.daily_token_limit}")
 
 
 def show(name: str, method: Callable[[str], SentimentResult], text: str) -> None:
     """Run one analyzer and print it's result, or it's error"""
     try:
         result = method(text)
-    except SentimentAnalyzerError as e:
+    except AppError as e:
         print(f"{name:<5}: [error] {e}")
         return
 

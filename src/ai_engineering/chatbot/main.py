@@ -1,5 +1,6 @@
-from ai_engineering.chatbot.core import Chatbot, ChatbotError, DailyLimitError
+from ai_engineering.chatbot.core import Chatbot
 from ai_engineering.chatbot.settings import chatbot_settings as cfg
+from ai_engineering.errors import AppError, DailyLimitError
 from ai_engineering.logging_setup import setup_logging
 
 
@@ -8,9 +9,9 @@ def print_report(bot: Chatbot) -> None:
     for message in bot.history:
         print(message)
 
-    print(f"Consumed tokens: {bot.total_token}")
-    print(f"Price: $ {bot.cost:.6f}")
-    print(f"Used today: {bot.used_today} / {cfg.daily_token_limit}")
+    print(f"Consumed tokens: {bot.usage.total_token}")
+    print(f"Price: $ {bot.usage.cost:.6f}")
+    print(f"Used today: {bot.usage.used_today} / {cfg.daily_token_limit}")
 
 
 def run_cli(bot: Chatbot) -> None:
@@ -30,13 +31,17 @@ def run_cli(bot: Chatbot) -> None:
         except DailyLimitError as e:
             print(e)
             break
-        except ChatbotError as e:
+        except AppError as e:
             print(f"\n[error] {e}")
 
 
 def main():
     setup_logging()
-    bot = Chatbot()
+    try:
+        bot = Chatbot()
+    except ValueError as e:
+        raise SystemExit(f"Error: {e}") from e
+
     try:
         run_cli(bot)
     except (KeyboardInterrupt, EOFError):  # Ctrl+C or Ctrl+D

@@ -6,12 +6,8 @@ import openai
 import pytest
 
 from ai_engineering.chatbot import core
-from ai_engineering.chatbot.core import (
-    Chatbot,
-    ChatbotError,
-    DailyLimitError,
-    PromptTooLongError,
-)
+from ai_engineering.chatbot.core import Chatbot
+from ai_engineering.errors import AppError, DailyLimitError, PromptTooLongError
 from ai_engineering.usage import add_used_today
 
 # -------- helpers: a fake client that never touches the internet --------
@@ -64,7 +60,7 @@ def test_ask_streams_answer_and_saves_history():
         {"role": "user", "content": "hi"},
         {"role": "assistant", "content": "Hello world"},
     ]
-    assert bot.total_token == 30
+    assert bot.usage.total_token == 30
 
 
 def test_failed_request_removes_user_message():
@@ -74,7 +70,7 @@ def test_failed_request_removes_user_message():
     client, _ = fake_client(error=error)
     bot = Chatbot(client=client)
 
-    with pytest.raises(ChatbotError):
+    with pytest.raises(AppError):
         list(bot.ask("hi"))
 
     assert bot.history == []
@@ -135,8 +131,8 @@ def test_old_messages_are_summarized(monkeypatch):
 
 def test_cost():
     bot = Chatbot(client=fake_client()[0])
-    bot.input_token = 1_000_000
-    bot.output_token = 1_000_000
+    bot.usage.input_token = 1_000_000
+    bot.usage.output_token = 1_000_000
 
     expected = core.cfg.input_price + core.cfg.output_price
-    assert bot.cost == pytest.approx(expected)
+    assert bot.usage.cost == pytest.approx(expected)

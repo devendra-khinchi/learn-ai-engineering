@@ -5,12 +5,10 @@ import httpx2
 import openai
 import pytest
 
+from ai_engineering.errors import AppError, DailyLimitError, PromptTooLongError
 from ai_engineering.sentiment_analyzer import core
 from ai_engineering.sentiment_analyzer.core import (
-    DailyLimitError,
-    PromptTooLongError,
     SentimentAnalyzer,
-    SentimentAnalyzerError,
     SentimentClassifierUsingNLI,
     SentimentResult,
 )
@@ -42,7 +40,7 @@ def test_analyze_returns_label_and_counts_tokens():
     analyzer = SentimentAnalyzer(client=client)
 
     assert analyzer.analyze("I love it") == SentimentResult(label="Positive")
-    assert analyzer.total_token == 30
+    assert analyzer.usage.total_token == 30
 
 
 @pytest.mark.parametrize(
@@ -61,7 +59,7 @@ def test_answer_is_cleaned_up(raw, expected):
 @pytest.mark.parametrize("raw", ["I think it is positive", "", None])
 def test_unexpected_answer_raises(raw):
     analyzer = SentimentAnalyzer(client=fake_client(raw)[0])
-    with pytest.raises(SentimentAnalyzerError):
+    with pytest.raises(AppError):
         analyzer.analyze("text")
 
 
@@ -71,7 +69,7 @@ def test_connection_error_becomes_friendly_error():
     )
     analyzer = SentimentAnalyzer(client=fake_client(error=error)[0])
 
-    with pytest.raises(SentimentAnalyzerError):
+    with pytest.raises(AppError):
         analyzer.analyze("text")
 
 
@@ -128,7 +126,7 @@ def test_classifier_failure_becomes_friendly_error():
         raise RuntimeError("out of memory")
 
     classifier = SentimentClassifierUsingNLI(classifier=broken_pipeline)
-    with pytest.raises(SentimentAnalyzerError):
+    with pytest.raises(AppError):
         classifier.classify("text")
 
 
