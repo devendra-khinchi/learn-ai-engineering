@@ -60,7 +60,7 @@ class Chatbot:
         # first N items
         old = self.history[: cfg.messages_to_summarize]
         # everything after
-        recent = self.history[cfg.messages_to_summarize:]
+        recent = self.history[cfg.messages_to_summarize :]
 
         old_text = "\n".join(f"{m['role']}: {m['content']}" for m in old)
 
@@ -136,8 +136,7 @@ class Chatbot:
                 if chunk.usage:
                     self._add_usage(chunk.usage)
 
-            self.history.append(
-                {"role": "assistant", "content": response_text})
+            self.history.append({"role": "assistant", "content": response_text})
             completed = True
 
         except openai.AuthenticationError as e:
@@ -145,8 +144,7 @@ class Chatbot:
                 "Your API key was rejected. Check GROQ_API_KEY in .env."
             ) from e
         except openai.RateLimitError as e:
-            raise ChatbotError(
-                "Rate limit reached. Wait a bit and try again.") from e
+            raise ChatbotError("Rate limit reached. Wait a bit and try again.") from e
         except openai.APIConnectionError as e:
             raise ChatbotError(
                 "Could not reach the server. Check your internet."

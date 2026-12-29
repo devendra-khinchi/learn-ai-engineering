@@ -8,10 +8,13 @@ dependencies = [
     "openai>=3.76.1",
     "python-dotenv>=1.2.5",
     "tiktoken>=0.14.0",
+    "torch>=2.16.0",
+    "transformers>=5.27.1",
 ]
 
 [project.scripts]
 chatbot = "ai_engineering.chatbot.main:main"
+sentiment_analyzer = "ai_engineering.sentiment_analyzer.main:main"
 
 [build-system]
 requires = ["uv_build>=0.12.1,<0.13.0"]
