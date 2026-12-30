@@ -14,8 +14,9 @@ usage tracking and logging.
    uv sync
    ```
 
-   This installs `torch` and `transformers`, which are large. The first
-   `sentiment_analyzer` run also downloads a ~250 MB model from Hugging Face.
+   This installs `torch`, `transformers` and `sentence-transformers`, which are
+   large. The first run of `sentiment_analyzer` or `embedding` also downloads a
+   model from Hugging Face (about 250 MB and 90 MB).
 
 ### Environment variables
 
@@ -36,8 +37,9 @@ set the ones for the project you run.
 | ------------------ | -------------------------- | --------------------------------------------------------------------- |
 | chatbot            | `uv run chatbot`           | Streaming CLI chatbot with summaries, token limits and a cost report  |
 | sentiment_analyzer | `uv run sentiment_analyzer`| Classifies text as Positive, Negative or Neutral with an LLM and with a local NLI model, side by side |
+| embedding          | `uv run embedding`         | Semantic search: finds the sentences in `data/sentences.txt` closest in meaning to what you type |
 
-Type `q` to quit either program. Ctrl+C also exits cleanly.
+Type `q` to quit any program. Ctrl+C also exits cleanly.
 
 ### chatbot
 
@@ -69,11 +71,34 @@ NLI  : Positive (0.99)
 
 Options (models, labels, few-shot examples, limits): `src/ai_engineering/sentiment_analyzer/settings.py`.
 
+### embedding
+
+Semantic search: type a query and get the texts closest **in meaning**, even
+when they share no words with it.
+
+```
+Search for something (q to quit)...
+will it rain?
+0.5998  The weather forecast says heavy rain tomorrow
+```
+
+- The texts come from `data/sentences.txt`, one per line (blank lines and lines
+  starting with `#` are ignored). Edit that file to search your own texts.
+- Model: `sentence-transformers/all-MiniLM-L6-v2`. It runs locally, so there is
+  no API key and no token cost. It loads on the first search, and the texts are
+  embedded once and reused.
+- The score is cosine similarity (1 = same meaning, about 0 = unrelated). Search
+  always returns the closest texts, so matches below `min_score` are dropped.
+  Tune `min_score` and `top_k` in `src/ai_engineering/embedding/settings.py`
+  by looking at your own data (good matches scored about 0.33 to 0.60 here,
+  unrelated text under 0.25).
+
 ## Daily limit
 
-Each project has a daily token limit (in its `settings.py`). Usage is saved per
-project in `data/usage.json`, so restarting a program does not reset it. The
-count starts again on a new date.
+The projects that call the Groq API (chatbot, sentiment_analyzer) each have a
+daily token limit in their `settings.py`. Usage is saved per project in
+`data/usage.json`, so restarting a program does not reset it. The count starts
+again on a new date. The embedding project runs locally and has no limit.
 
 ## Project layout
 
@@ -88,12 +113,16 @@ src/ai_engineering/
 │   ├── settings.py    Chatbot-only settings
 │   ├── core.py        The "brain": no print or input, easy to test
 │   └── main.py        The command-line interface
-└── sentiment_analyzer/
-    ├── settings.py    Sentiment-only settings
-    ├── core.py        LLM analyzer and NLI classifier
+├── sentiment_analyzer/
+│   ├── settings.py    Sentiment-only settings
+│   ├── core.py        LLM analyzer and NLI classifier
+│   └── main.py        The command-line interface
+└── embedding/
+    ├── settings.py    Embedding-only settings (model, top_k, min_score, texts file)
+    ├── core.py        SemanticSearch and load_texts
     └── main.py        The command-line interface
-tests/                 Tests (fake client and classifier: no internet or API key needed)
-data/                  Local data such as usage.json (ignored by Git)
+tests/                 Tests (fake clients and models: no internet or API key needed)
+data/                  sentences.txt (tracked) and usage.json (ignored by Git)
 ```
 
 The rule: shared code goes in `src/ai_engineering/`, everything else goes in

@@ -1,0 +1,14 @@
+# One text per line. Blank lines and lines starting with # are ignored.
+That is a happy person
+That is a happy dog
+That is a very happy person
+Today is a sunny day
+The weather forecast says heavy rain tomorrow
+My puppy loves to play fetch in the park
+I made pasta with tomato sauce for dinner
+The new phone has a faster processor and a better camera
+Stock markets fell sharply after the announcement
+She trained for months to run her first marathon
+The recipe needs two eggs, flour and a pinch of salt
+Our cat sleeps on the sofa all afternoon
+The software update fixed several security problems
